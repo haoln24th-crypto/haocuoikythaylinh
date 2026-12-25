@@ -371,7 +371,7 @@ $sb = New-Object System.Text.StringBuilder
 
 # ==================== SECTION 1: TRANG BÌA CHÍNH & TRANG BÌA PHỤ ====================
 function Add-CoverPageBody {
-    param([System.Text.StringBuilder]$Builder, [int]$LogoDocPrId, [bool]$IsLastCover)
+    param([System.Text.StringBuilder]$Builder, [int]$LogoDocPrId, [bool]$WithBorder)
     [void]$Builder.AppendLine((New-CoverPara -Text 'BỘ GIÁO DỤC VÀ ĐÀO TẠO' -SizePt 14 -Bold $true -BeforePt 6 -AfterPt 0 -Line 280))
     [void]$Builder.AppendLine((New-CoverPara -Text 'TRƯỜNG ĐẠI HỌC KINH TẾ CÔNG NGHIỆP LONG AN' -SizePt 16 -Bold $true -BeforePt 0 -AfterPt 0 -Line 280))
     [void]$Builder.AppendLine((New-CoverPara -Text 'KHOA CÔNG NGHỆ' -SizePt 16 -Bold $true -BeforePt 0 -AfterPt 18 -Line 280))
@@ -412,7 +412,7 @@ function Add-CoverPageBody {
     [void]$Builder.AppendLine("<w:tbl><w:tblPr><w:tblW w:w=`"8200`" w:type=`"dxa`"/><w:jc w:val=`"center`"/><w:tblBorders><w:top w:val=`"none`"/><w:left w:val=`"none`"/><w:bottom w:val=`"none`"/><w:right w:val=`"none`"/><w:insideH w:val=`"none`"/><w:insideV w:val=`"none`"/></w:tblBorders></w:tblPr>$infoRows</w:tbl>")
 
     $dateRun = New-RunXml -Text 'TÂY NINH, NĂM 2026' -SizePt 14 -Bold $true
-    if ($IsLastCover) {
+    if ($WithBorder) {
         [void]$Builder.AppendLine(@"
 <w:p>
   <w:pPr>
@@ -438,18 +438,22 @@ $pageSizeAndMar
   <w:pPr>
     <w:spacing w:before="1400" w:after="0" w:line="300" w:lineRule="auto"/>
     <w:jc w:val="center"/>
+    <w:sectPr>
+      <w:type w:val="nextPage"/>
+      <w:footerReference w:type="default" r:id="rId4"/>
+$pageSizeAndMar
+    </w:sectPr>
   </w:pPr>
   $dateRun
-  <w:r><w:br w:type="page"/></w:r>
 </w:p>
 "@)
     }
 }
 
-# Trang bìa chính
-Add-CoverPageBody -Builder $sb -LogoDocPrId 1 -IsLastCover $false
-# Trang bìa phụ (cùng Section 1 -> cùng khung viền, không số trang)
-Add-CoverPageBody -Builder $sb -LogoDocPrId 999 -IsLastCover $true
+# Trang bìa chính (Section 1: có khung viền, không số trang)
+Add-CoverPageBody -Builder $sb -LogoDocPrId 1 -WithBorder $true
+# Trang bìa phụ (Section 2: KHÔNG khung viền, không số trang)
+Add-CoverPageBody -Builder $sb -LogoDocPrId 999 -WithBorder $false
 
 # ==================== SECTION 2: LỜI CẢM ƠN, LỜI CAM ĐOAN, NHẬN XÉT GVHD ====================
 $camOnText   = Read-PartFile '00a_loi_cam_on.md'
@@ -490,7 +494,7 @@ if ($vietTatText) { Render-ContentBlock $vietTatText $sb } else { [void]$sb.Appe
       <w:type w:val="nextPage"/>
       <w:footerReference w:type="default" r:id="rId5"/>
 $pageSizeAndMar
-      <w:pgNumType w:fmt="lowerRoman" w:start="1"/>
+      <w:pgNumType w:fmt="decimal" w:start="1"/>
 "@))
 
 # ==================== SECTION 4: LỜI MỞ ĐẦU, CHƯƠNG 1, CHƯƠNG 2, KẾT LUẬN (Ả RẬP 1, 2, 3...) ====================
@@ -632,7 +636,7 @@ if ($ketLuan) {
       <w:type w:val="nextPage"/>
       <w:footerReference w:type="default" r:id="rId5"/>
 $pageSizeAndMar
-      <w:pgNumType w:fmt="decimal" w:start="1"/>
+      <w:pgNumType w:fmt="decimal"/>
 "@))
 
 # ==================== SECTION 5: TÀI LIỆU THAM KHẢO (ĐÁNH SỐ TỰ ĐỘNG + CTRL+CLICK NHẢY LÊN NỘI DUNG) ====================
@@ -819,7 +823,7 @@ $($sb.ToString())
       <w:type w:val="nextPage"/>
       <w:footerReference w:type="default" r:id="rId5"/>
 $pageSizeAndMar
-      <w:pgNumType w:fmt="lowerRoman" w:start="7"/>
+      <w:pgNumType w:fmt="decimal"/>
     </w:sectPr>
   </w:body>
 </w:document>
