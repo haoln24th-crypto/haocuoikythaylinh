@@ -629,10 +629,9 @@ $pageSizeAndMar
       <w:pgNumType w:fmt="decimal" w:start="1"/>
 "@))
 
-# ==================== SECTION 5: TÀI LIỆU THAM KHẢO ====================
-$tltk = Read-PartFile '09_tai_lieu_tham_khao.md'
+# ==================== SECTION 5: TÀI LIỆU THAM KHẢO (TỰ ĐỘNG BẰNG WORD BIBLIOGRAPHY) ====================
 [void]$sb.AppendLine((New-PhanPara -Text 'TÀI LIỆU THAM KHẢO' -PageBreakBefore $false))
-if ($tltk) { Render-ContentBlock $tltk $sb } else { [void]$sb.AppendLine((New-BodyPara '')) }
+[void]$sb.AppendLine((New-FieldPara -Instruction 'BIBLIOGRAPHY \l 1066' -Placeholder 'Đang cập nhật danh mục tài liệu tham khảo tự động...'))
 
 # ==================== XML PARTS ====================
 $contentTypesXml = @'
@@ -816,18 +815,39 @@ try {
     $zip.Dispose()
 }
 
-# Automatically update TOC, List of Figures, List of Tables, and Fields via Word COM
+# Automatically add Vietnamese Bibliography Sources + update TOC, List of Figures, List of Tables, Bibliography via Word COM
+$bibSources = @(
+    '<b:Source xmlns:b="http://schemas.openxmlformats.org/officeDocument/2006/bibliography"><b:Tag>NguyenVanVy2015</b:Tag><b:SourceType>Book</b:SourceType><b:Author><b:Author><b:NameList><b:Person><b:Last>Nguyễn Văn Vỵ</b:Last></b:Person></b:NameList></b:Author></b:Author><b:Title>Giáo trình Phân tích và Thiết kế Hệ thống Thông tin</b:Title><b:Year>2015</b:Year><b:City>Hà Nội</b:City><b:Publisher>Nhà xuất bản Đại học Quốc gia Hà Nội</b:Publisher><b:LCID>1066</b:LCID></b:Source>',
+    '<b:Source xmlns:b="http://schemas.openxmlformats.org/officeDocument/2006/bibliography"><b:Tag>DangVanDuc2014</b:Tag><b:SourceType>Book</b:SourceType><b:Author><b:Author><b:NameList><b:Person><b:Last>Đặng Văn Đức</b:Last></b:Person></b:NameList></b:Author></b:Author><b:Title>Phân tích thiết kế hướng đối tượng bằng UML</b:Title><b:Year>2014</b:Year><b:City>Hà Nội</b:City><b:Publisher>Nhà xuất bản Giáo dục Việt Nam</b:Publisher><b:LCID>1066</b:LCID></b:Source>',
+    '<b:Source xmlns:b="http://schemas.openxmlformats.org/officeDocument/2006/bibliography"><b:Tag>NguyenVanBa2012</b:Tag><b:SourceType>Book</b:SourceType><b:Author><b:Author><b:NameList><b:Person><b:Last>Nguyễn Văn Ba</b:Last></b:Person></b:NameList></b:Author></b:Author><b:Title>Phân tích và thiết kế hệ thống thông tin</b:Title><b:Year>2012</b:Year><b:City>Hà Nội</b:City><b:Publisher>Nhà xuất bản Đại học Quốc gia Hà Nội</b:Publisher><b:LCID>1066</b:LCID></b:Source>',
+    '<b:Source xmlns:b="http://schemas.openxmlformats.org/officeDocument/2006/bibliography"><b:Tag>NgoVanLinh2025</b:Tag><b:SourceType>Book</b:SourceType><b:Author><b:Author><b:NameList><b:Person><b:Last>Ngô Văn Linh</b:Last></b:Person></b:NameList></b:Author></b:Author><b:Title>Bài giảng học phần Phân tích và Thiết kế Hệ thống</b:Title><b:Year>2025</b:Year><b:City>Long An</b:City><b:Publisher>Khoa Công nghệ, Trường Đại học Kinh tế Công nghiệp Long An</b:Publisher><b:LCID>1066</b:LCID></b:Source>',
+    '<b:Source xmlns:b="http://schemas.openxmlformats.org/officeDocument/2006/bibliography"><b:Tag>LeTienVuong2016</b:Tag><b:SourceType>Book</b:SourceType><b:Author><b:Author><b:NameList><b:Person><b:Last>Lê Tiến Vương</b:Last></b:Person></b:NameList></b:Author></b:Author><b:Title>Nhập môn Cơ sở dữ liệu quan hệ</b:Title><b:Year>2016</b:Year><b:City>Hà Nội</b:City><b:Publisher>Nhà xuất bản Khoa học và Kỹ thuật</b:Publisher><b:LCID>1066</b:LCID></b:Source>',
+    '<b:Source xmlns:b="http://schemas.openxmlformats.org/officeDocument/2006/bibliography"><b:Tag>PhamHuuKhang2018</b:Tag><b:SourceType>Book</b:SourceType><b:Author><b:Author><b:NameList><b:Person><b:Last>Phạm Hữu Khang</b:Last></b:Person></b:NameList></b:Author></b:Author><b:Title>Phân tích thiết kế cơ sở dữ liệu quan hệ với SQL Server</b:Title><b:Year>2018</b:Year><b:City>TP. Hồ Chí Minh</b:City><b:Publisher>Nhà xuất bản Lao động – Xã hội</b:Publisher><b:LCID>1066</b:LCID></b:Source>',
+    '<b:Source xmlns:b="http://schemas.openxmlformats.org/officeDocument/2006/bibliography"><b:Tag>TranDinhQue2017</b:Tag><b:SourceType>Book</b:SourceType><b:Author><b:Author><b:NameList><b:Person><b:Last>Trần Đình Quế</b:Last></b:Person><b:Person><b:Last>Nguyễn Mạnh Hùng</b:Last></b:Person></b:NameList></b:Author></b:Author><b:Title>Phân tích và thiết kế hệ thống thông tin hiện đại</b:Title><b:Year>2017</b:Year><b:City>Hà Nội</b:City><b:Publisher>Học viện Công nghệ Bưu chính Viễn thông</b:Publisher><b:LCID>1066</b:LCID></b:Source>'
+)
+
 $word = New-Object -ComObject Word.Application
 $word.Visible = $false
 $word.DisplayAlerts = 0
 try {
     $doc = $word.Documents.Open($OutputFile)
+    foreach ($srcXml in $bibSources) {
+        try { $doc.Bibliography.Sources.Add($srcXml) | Out-Null } catch {}
+    }
     $doc.Fields.Update() | Out-Null
     foreach ($toc in $doc.TablesOfContents) { $toc.Update() }
     foreach ($tof in $doc.TablesOfFigures) { $tof.Update() }
+    # Verify rendered Bibliography text
+    foreach ($f in $doc.Fields) {
+        if ($f.Code.Text -match 'BIBLIOGRAPHY') {
+            $f.Update() | Out-Null
+            Write-Output "=== AUTO BIBLIOGRAPHY ==="
+            Write-Output $f.Result.Text
+        }
+    }
     $doc.Save()
     $pages = $doc.ComputeStatistics(2)
-    Write-Output "BUILD_SUCCESS: $OutputFile | TotalPages=$pages | Images=$($script:ExtraImages.Count)"
+    Write-Output "BUILD_SUCCESS: $OutputFile | TotalPages=$pages | Images=$($script:ExtraImages.Count) | BibSources=$($doc.Bibliography.Sources.Count)"
     $doc.Close()
 } finally {
     $word.Quit()
