@@ -363,23 +363,25 @@ $pageSizeAndMar = @'
 
 $sb = New-Object System.Text.StringBuilder
 
-# ==================== SECTION 1: TRANG BÌA ====================
-[void]$sb.AppendLine((New-CoverPara -Text 'BỘ GIÁO DỤC VÀ ĐÀO TẠO' -SizePt 14 -Bold $true -BeforePt 6 -AfterPt 0 -Line 280))
-[void]$sb.AppendLine((New-CoverPara -Text 'TRƯỜNG ĐẠI HỌC KINH TẾ CÔNG NGHIỆP LONG AN' -SizePt 16 -Bold $true -BeforePt 0 -AfterPt 0 -Line 280))
-[void]$sb.AppendLine((New-CoverPara -Text 'KHOA CÔNG NGHỆ' -SizePt 16 -Bold $true -BeforePt 0 -AfterPt 18 -Line 280))
+# ==================== SECTION 1: TRANG BÌA CHÍNH & TRANG BÌA PHỤ ====================
+function Add-CoverPageBody {
+    param([System.Text.StringBuilder]$Builder, [int]$LogoDocPrId, [bool]$IsLastCover)
+    [void]$Builder.AppendLine((New-CoverPara -Text 'BỘ GIÁO DỤC VÀ ĐÀO TẠO' -SizePt 14 -Bold $true -BeforePt 6 -AfterPt 0 -Line 280))
+    [void]$Builder.AppendLine((New-CoverPara -Text 'TRƯỜNG ĐẠI HỌC KINH TẾ CÔNG NGHIỆP LONG AN' -SizePt 16 -Bold $true -BeforePt 0 -AfterPt 0 -Line 280))
+    [void]$Builder.AppendLine((New-CoverPara -Text 'KHOA CÔNG NGHỆ' -SizePt 16 -Bold $true -BeforePt 0 -AfterPt 18 -Line 280))
 
-[void]$sb.AppendLine(@'
+    [void]$Builder.AppendLine(@"
 <w:p>
   <w:pPr><w:spacing w:before="120" w:after="240" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr>
   <w:r><w:drawing>
     <wp:inline distT="0" distB="0" distL="0" distR="0" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
       <wp:extent cx="1152000" cy="1072552"/><wp:effectExtent l="0" t="0" r="0" b="0"/>
-      <wp:docPr id="1" name="Logo_KTCN_LongAn"/>
+      <wp:docPr id="$LogoDocPrId" name="Logo_KTCN_LongAn_$LogoDocPrId"/>
       <wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr>
       <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
         <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
           <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
-            <pic:nvPicPr><pic:cNvPr id="1" name="logo_ktcn_longan.png"/><pic:cNvPicPr/></pic:nvPicPr>
+            <pic:nvPicPr><pic:cNvPr id="$LogoDocPrId" name="logo_ktcn_longan.png"/><pic:cNvPicPr/></pic:nvPicPr>
             <pic:blipFill><a:blip r:embed="rId6"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
             <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1152000" cy="1072552"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
           </pic:pic>
@@ -388,23 +390,24 @@ $sb = New-Object System.Text.StringBuilder
     </wp:inline>
   </w:drawing></w:r>
 </w:p>
-'@)
+"@)
 
-[void]$sb.AppendLine((New-CoverPara -Text 'BÁO CÁO HỌC PHẦN' -SizePt 16 -Bold $true -BeforePt 18 -AfterPt 4 -Line 300))
-[void]$sb.AppendLine((New-CoverPara -Text 'PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG' -SizePt 16 -Bold $true -BeforePt 0 -AfterPt 18 -Line 300))
-[void]$sb.AppendLine((New-CoverPara -Text 'ĐỀ TÀI:' -SizePt 16 -Bold $true -BeforePt 6 -AfterPt 12 -Line 300))
-[void]$sb.AppendLine((New-CoverPara -Text 'PHÂN TÍCH VÀ THIẾT KẾ' -SizePt 20 -Bold $true -BeforePt 0 -AfterPt 4 -Line 320))
-[void]$sb.AppendLine((New-CoverPara -Text 'HỆ THỐNG QUẢN LÝ ĐẶT SÂN VÀ GIẢI ĐẤU THỂ THAO' -SizePt 20 -Bold $true -BeforePt 0 -AfterPt 42 -Line 320))
+    [void]$Builder.AppendLine((New-CoverPara -Text 'BÁO CÁO HỌC PHẦN' -SizePt 16 -Bold $true -BeforePt 18 -AfterPt 4 -Line 300))
+    [void]$Builder.AppendLine((New-CoverPara -Text 'PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG' -SizePt 16 -Bold $true -BeforePt 0 -AfterPt 18 -Line 300))
+    [void]$Builder.AppendLine((New-CoverPara -Text 'ĐỀ TÀI:' -SizePt 16 -Bold $true -BeforePt 6 -AfterPt 12 -Line 300))
+    [void]$Builder.AppendLine((New-CoverPara -Text 'PHÂN TÍCH VÀ THIẾT KẾ' -SizePt 20 -Bold $true -BeforePt 0 -AfterPt 4 -Line 320))
+    [void]$Builder.AppendLine((New-CoverPara -Text 'HỆ THỐNG QUẢN LÝ ĐẶT SÂN VÀ GIẢI ĐẤU THỂ THAO' -SizePt 20 -Bold $true -BeforePt 0 -AfterPt 42 -Line 320))
 
-$infoRows = (New-CoverInfoRow 'Giảng viên hướng dẫn' 'ThS. NGÔ VĂN LINH') +
-            (New-CoverInfoRow 'Sinh viên thực hiện' 'LÊ NHẬT HÀO') +
-            (New-CoverInfoRow 'Lớp' '24TH') +
-            (New-CoverInfoRow 'MSSV' '2452010041')
+    $infoRows = (New-CoverInfoRow 'Giảng viên hướng dẫn' 'ThS. NGÔ VĂN LINH') +
+                (New-CoverInfoRow 'Sinh viên thực hiện' 'LÊ NHẬT HÀO') +
+                (New-CoverInfoRow 'Lớp' '24TH') +
+                (New-CoverInfoRow 'MSSV' '2452010041')
 
-[void]$sb.AppendLine("<w:tbl><w:tblPr><w:tblW w:w=`"8200`" w:type=`"dxa`"/><w:jc w:val=`"center`"/><w:tblBorders><w:top w:val=`"none`"/><w:left w:val=`"none`"/><w:bottom w:val=`"none`"/><w:right w:val=`"none`"/><w:insideH w:val=`"none`"/><w:insideV w:val=`"none`"/></w:tblBorders></w:tblPr>$infoRows</w:tbl>")
+    [void]$Builder.AppendLine("<w:tbl><w:tblPr><w:tblW w:w=`"8200`" w:type=`"dxa`"/><w:jc w:val=`"center`"/><w:tblBorders><w:top w:val=`"none`"/><w:left w:val=`"none`"/><w:bottom w:val=`"none`"/><w:right w:val=`"none`"/><w:insideH w:val=`"none`"/><w:insideV w:val=`"none`"/></w:tblBorders></w:tblPr>$infoRows</w:tbl>")
 
-$dateRun = New-RunXml -Text 'TÂY NINH, NĂM 2026' -SizePt 14 -Bold $true
-[void]$sb.AppendLine(@"
+    $dateRun = New-RunXml -Text 'TÂY NINH, NĂM 2026' -SizePt 14 -Bold $true
+    if ($IsLastCover) {
+        [void]$Builder.AppendLine(@"
 <w:p>
   <w:pPr>
     <w:spacing w:before="1400" w:after="0" w:line="300" w:lineRule="auto"/>
@@ -423,6 +426,24 @@ $pageSizeAndMar
   $dateRun
 </w:p>
 "@)
+    } else {
+        [void]$Builder.AppendLine(@"
+<w:p>
+  <w:pPr>
+    <w:spacing w:before="1400" w:after="0" w:line="300" w:lineRule="auto"/>
+    <w:jc w:val="center"/>
+  </w:pPr>
+  $dateRun
+  <w:r><w:br w:type="page"/></w:r>
+</w:p>
+"@)
+    }
+}
+
+# Trang bìa chính
+Add-CoverPageBody -Builder $sb -LogoDocPrId 1 -IsLastCover $false
+# Trang bìa phụ (cùng Section 1 -> cùng khung viền, không số trang)
+Add-CoverPageBody -Builder $sb -LogoDocPrId 999 -IsLastCover $true
 
 # ==================== SECTION 2: LỜI CẢM ƠN, LỜI CAM ĐOAN, NHẬN XÉT GVHD ====================
 $camOnText   = Read-PartFile '00a_loi_cam_on.md'
