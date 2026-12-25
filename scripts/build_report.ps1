@@ -831,6 +831,12 @@ $word.Visible = $false
 $word.DisplayAlerts = 0
 try {
     $doc = $word.Documents.Open($OutputFile)
+    # Switch Word Bibliography style to numbered IEEE ([1], [2], [3]...)
+    try {
+        $doc.Bibliography.BibliographyStyle = 'IEEE'
+    } catch {
+        $doc.Bibliography.BibliographyStyle = 'ISO 690 - Numerical Reference'
+    }
     foreach ($srcXml in $bibSources) {
         try { $doc.Bibliography.Sources.Add($srcXml) | Out-Null } catch {}
     }
