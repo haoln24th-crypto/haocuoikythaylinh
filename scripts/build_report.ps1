@@ -35,7 +35,8 @@ function New-RunXml {
     return "<w:r><w:rPr><w:rFonts w:ascii=`"Times New Roman`" w:hAnsi=`"Times New Roman`" w:cs=`"Times New Roman`" w:eastAsia=`"Times New Roman`"/>$bTag$iTag<w:color w:val=`"$Color`"/><w:sz w:val=`"$sz`"/><w:szCs w:val=`"$sz`"/></w:rPr><w:t xml:space=`"preserve`">$escaped</w:t></w:r>"
 }
 
-# Parse inline **bold** and *italic*
+# Parse inline **bold**, *italic*, and [CITE:N] (2-way Ctrl+Click bookmark + hyperlink)
+$script:BookmarkId = 100
 function Convert-InlineRuns {
     param(
         [string]$Text,
@@ -44,11 +45,16 @@ function Convert-InlineRuns {
         [bool]$DefaultItalic = $false
     )
     $out = New-Object System.Text.StringBuilder
-    $pattern = '(\*\*[^*]+\*\*|\*[^*]+\*)'
+    $pattern = '(\*\*[^*]+\*\*|\*[^*]+\*|\[CITE:\d+\])'
     $parts = [regex]::Split($Text, $pattern)
     foreach ($part in $parts) {
         if ($part -eq '') { continue }
-        if ($part.StartsWith('**') -and $part.EndsWith('**') -and $part.Length -gt 4) {
+        if ($part -match '^\[CITE:(\d+)\]$') {
+            $num = $Matches[1]
+            $bmId = $script:BookmarkId; $script:BookmarkId++
+            $run = New-RunXml -Text "[$num]" -SizePt $SizePt -Bold $true -Italic $false -Color '1D4ED8'
+            [void]$out.Append("<w:bookmarkStart w:id=`"$bmId`" w:name=`"Cite_$num`"/><w:hyperlink w:anchor=`"Ref_$num`" w:history=`"1`">$run</w:hyperlink><w:bookmarkEnd w:id=`"$bmId`"/>")
+        } elseif ($part.StartsWith('**') -and $part.EndsWith('**') -and $part.Length -gt 4) {
             $inner = $part.Substring(2, $part.Length - 4)
             [void]$out.Append((New-RunXml -Text $inner -SizePt $SizePt -Bold $true -Italic $DefaultItalic))
         } elseif ($part.StartsWith('*') -and $part.EndsWith('*') -and $part.Length -gt 2) {
@@ -629,9 +635,48 @@ $pageSizeAndMar
       <w:pgNumType w:fmt="decimal" w:start="1"/>
 "@))
 
-# ==================== SECTION 5: TÀI LIỆU THAM KHẢO (TỰ ĐỘNG BẰNG WORD BIBLIOGRAPHY) ====================
+# ==================== SECTION 5: TÀI LIỆU THAM KHẢO (ĐÁNH SỐ TỰ ĐỘNG + CTRL+CLICK NHẢY LÊN NỘI DUNG) ====================
 [void]$sb.AppendLine((New-PhanPara -Text 'TÀI LIỆU THAM KHẢO' -PageBreakBefore $false))
-[void]$sb.AppendLine((New-FieldPara -Instruction 'BIBLIOGRAPHY \l 1066' -Placeholder 'Đang cập nhật danh mục tài liệu tham khảo tự động...'))
+
+$refList = @(
+    @{ n=1; author='Nguyễn Văn Vỵ (2015), '; title='Giáo trình Phân tích và Thiết kế Hệ thống Thông tin'; pub=', Nhà xuất bản Đại học Quốc gia Hà Nội.' },
+    @{ n=2; author='Đặng Văn Đức (2014), '; title='Phân tích thiết kế hướng đối tượng bằng UML'; pub=', Nhà xuất bản Giáo dục Việt Nam.' },
+    @{ n=3; author='Nguyễn Văn Ba (2012), '; title='Phân tích và thiết kế hệ thống thông tin'; pub=', Nhà xuất bản Đại học Quốc gia Hà Nội.' },
+    @{ n=4; author='Ngô Văn Linh (2025), '; title='Bài giảng học phần Phân tích và Thiết kế Hệ thống'; pub=', Khoa Công nghệ, Trường Đại học Kinh tế Công nghiệp Long An.' },
+    @{ n=5; author='Lê Tiến Vương (2016), '; title='Nhập môn Cơ sở dữ liệu quan hệ'; pub=', Nhà xuất bản Khoa học và Kỹ thuật.' },
+    @{ n=6; author='Phạm Hữu Khang (2018), '; title='Phân tích thiết kế cơ sở dữ liệu quan hệ với SQL Server'; pub=', Nhà xuất bản Lao động – Xã hội.' },
+    @{ n=7; author='Trần Đình Quế và Nguyễn Mạnh Hùng (2017), '; title='Phân tích và thiết kế hệ thống thông tin hiện đại'; pub=', Học viện Công nghệ Bưu chính Viễn thông.' }
+)
+
+foreach ($ref in $refList) {
+    $n = $ref.n
+    $bmId = $script:BookmarkId; $script:BookmarkId++
+    $rPrNum = '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:b/><w:bCs/><w:color w:val="000000"/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr>'
+    $rAuth  = New-RunXml -Text $ref.author -SizePt 13 -Bold $false -Italic $false -Color '000000'
+    $rTitle = New-RunXml -Text $ref.title  -SizePt 13 -Bold $false -Italic $true  -Color '000000'
+    $rPub   = New-RunXml -Text $ref.pub    -SizePt 13 -Bold $false -Italic $false -Color '000000'
+    [void]$sb.AppendLine(@"
+<w:p>
+  <w:pPr>
+    <w:pStyle w:val="Normal"/>
+    <w:ind w:left="540" w:hanging="540"/>
+    <w:jc w:val="both"/>
+  </w:pPr>
+  <w:bookmarkStart w:id="$bmId" w:name="Ref_$n"/>
+  <w:hyperlink w:anchor="Cite_$n" w:history="1" w:tooltip="Giữ Ctrl + chuột trái để nhảy lên đoạn nội dung trích dẫn [$n]">
+    <w:r>$rPrNum<w:t>[</w:t></w:r>
+    <w:r>$rPrNum<w:fldChar w:fldCharType="begin"/></w:r>
+    <w:r>$rPrNum<w:instrText xml:space="preserve"> SEQ TLTK \* ARABIC </w:instrText></w:r>
+    <w:r>$rPrNum<w:fldChar w:fldCharType="separate"/></w:r>
+    <w:r>$rPrNum<w:t>$n</w:t></w:r>
+    <w:r>$rPrNum<w:fldChar w:fldCharType="end"/></w:r>
+    <w:r>$rPrNum<w:t xml:space="preserve">]  </w:t></w:r>
+    $rAuth$rTitle$rPub
+  </w:hyperlink>
+  <w:bookmarkEnd w:id="$bmId"/>
+</w:p>
+"@)
+}
 
 # ==================== XML PARTS ====================
 $contentTypesXml = @'

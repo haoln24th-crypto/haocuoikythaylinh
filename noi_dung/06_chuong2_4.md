@@ -19,7 +19,7 @@
 
 [H3] Chuẩn hóa cơ sở dữ liệu
 
-Để bảo đảm cơ sở dữ liệu không xảy ra dị thường thêm, sửa, xóa (Insert/Update/Delete Anomalies) và loại bỏ dư thừa dữ liệu, toàn bộ 12 quan hệ trên được kiểm chứng qua ba dạng chuẩn cơ bản:
+Để bảo đảm cơ sở dữ liệu không xảy ra dị thường thêm, sửa, xóa (Insert/Update/Delete Anomalies) và loại bỏ dư thừa dữ liệu, toàn bộ 12 quan hệ trên được kiểm chứng qua ba dạng chuẩn cơ bản [CITE:5]:
 
 - **Kiểm chứng Dạng chuẩn 1 (1NF):** Mọi thuộc tính trong tất cả 12 bảng đều mang giá trị **nguyên tố (Atomic)**, không có nhóm lặp hay thuộc tính đa trị. Ví dụ, thay vì lưu danh sách dịch vụ nước uống dạng chuỗi ngăn cách bằng dấu phẩy trong bảng `HOA_DON`, hệ thống đã tách thành bảng `CHI_TIET_DV`; tương tự, danh sách các đội tham dự giải đấu được tách thành bảng `DANG_KY_GIAI` thay vì lưu mảng mã đội trong `GIAI_DAU`.
 - **Kiểm chứng Dạng chuẩn 2 (2NF):** Mọi bảng có khóa chính đơn (`MaND`, `MaSan`, `MaPhieu`, `MaHD`, `MaGiai`, `MaTran`...) mặc nhiên thỏa mãn 2NF vì không có phụ thuộc hàm bộ phận. Đối với hai bảng có khóa chính phức hợp:
@@ -101,7 +101,7 @@ Chi tiết cấu trúc từng bảng dữ liệu (tên cột, kiểu dữ liệu
 
 [H3] Các ràng buộc toàn vẹn dữ liệu
 
-Để thực thi triệt để các quy tắc nghiệp vụ `BR-01` đến `BR-08` ngay từ tầng cơ sở dữ liệu, hệ thống áp dụng bốn nhóm ràng buộc toàn vẹn sau:
+Để thực thi triệt để các quy tắc nghiệp vụ `BR-01` đến `BR-08` ngay từ tầng cơ sở dữ liệu, hệ thống áp dụng bốn nhóm ràng buộc toàn vẹn sau [CITE:6]:
 
 - **Ràng buộc toàn vẹn thực thể (Entity Integrity):** Mọi bảng đều có khóa chính (`PRIMARY KEY`) không nhận giá trị `NULL` và không trùng lặp; các trường định danh nghiệp vụ như `Email`, `SoDienThoai`, `TenSan`, cặp `(MaGiai, MaDoi)` trong `DANG_KY_GIAI` đều gắn chỉ mục `UNIQUE`.
 - **Ràng buộc toàn vẹn tham chiếu (Referential Integrity):** Toàn bộ khóa ngoại (`FOREIGN KEY`) được thiết lập chặt chẽ. Không cho phép xóa `SAN_THE_THAO`, `NGUOI_DUNG`, `GIAI_DAU` hay `DOI_BONG` nếu đã phát sinh dữ liệu lịch sử (`ON DELETE NO ACTION` – chỉ dùng xóa mềm qua cột `TrangThai`). Riêng `CHI_TIET_DV` áp dụng `ON DELETE CASCADE` theo `HOA_DON`.

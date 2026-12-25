@@ -1,6 +1,6 @@
 [H2] Phân tích và thiết kế hệ thống theo hướng cấu trúc
 
-Phân tích và thiết kế hệ thống theo hướng cấu trúc (Structured Analysis and Design – SAD) là phương pháp tiếp cận truyền thống nhưng vẫn giữ nguyên giá trị nền tảng trong việc mô hình hóa các hệ thống quản lý nghiệp vụ. Phương pháp này tiếp cận hệ thống theo tư duy **phân rã từ trên xuống (Top-Down)**, tách biệt rõ ràng giữa góc nhìn **chức năng – xử lý** (hệ thống làm những việc gì và dữ liệu di chuyển ra sao) với góc nhìn **dữ liệu** (hệ thống cần lưu trữ những thực thể và mối quan hệ nào). Ba công cụ cốt lõi của phương pháp hướng cấu trúc bao gồm: Sơ đồ phân cấp chức năng (BFD), Sơ đồ luồng dữ liệu (DFD) và Sơ đồ thực thể – liên kết (ERD).
+Phân tích và thiết kế hệ thống theo hướng cấu trúc (Structured Analysis and Design – SAD) là phương pháp tiếp cận truyền thống nhưng vẫn giữ nguyên giá trị nền tảng trong việc mô hình hóa các hệ thống quản lý nghiệp vụ [CITE:3]. Phương pháp này tiếp cận hệ thống theo tư duy **phân rã từ trên xuống (Top-Down)**, tách biệt rõ ràng giữa góc nhìn **chức năng – xử lý** (hệ thống làm những việc gì và dữ liệu di chuyển ra sao) với góc nhìn **dữ liệu** (hệ thống cần lưu trữ những thực thể và mối quan hệ nào). Ba công cụ cốt lõi của phương pháp hướng cấu trúc bao gồm: Sơ đồ phân cấp chức năng (BFD), Sơ đồ luồng dữ liệu (DFD) và Sơ đồ thực thể – liên kết (ERD).
 
 [H3] Sơ đồ phân cấp chức năng (Business Function Diagram – BFD)
 
@@ -51,11 +51,11 @@ Mô hình ERD bao gồm ba thành phần cốt lõi:
 
 [H2] Phân tích và thiết kế hệ thống theo hướng đối tượng
 
-Phân tích và thiết kế hệ thống theo hướng đối tượng (Object-Oriented Analysis and Design – OOAD) tiếp cận thế giới thực dưới góc nhìn các **đối tượng (Object)** – mỗi đối tượng kết hợp chặt chẽ cả **dữ liệu (thuộc tính)** lẫn **hành vi xử lý (phương thức)** trong cùng một thực thể thống nhất. Nhờ tính đóng gói, kế thừa, đa hình và trừu tượng hóa, OOAD giúp thu hẹp tối đa khoảng cách ngữ nghĩa giữa giai đoạn phân tích thiết kế với giai đoạn lập trình bằng các ngôn ngữ hiện đại (Java, C#, TypeScript, Python). Chuẩn mô hình hóa phổ biến nhất cho OOAD hiện nay là **UML (Unified Modeling Language)** với bốn biểu đồ trọng tâm sau.
+Phân tích và thiết kế hệ thống theo hướng đối tượng (Object-Oriented Analysis and Design – OOAD) tiếp cận thế giới thực dưới góc nhìn các **đối tượng (Object)** – mỗi đối tượng kết hợp chặt chẽ cả **dữ liệu (thuộc tính)** lẫn **hành vi xử lý (phương thức)** trong cùng một thực thể thống nhất [CITE:2]. Nhờ tính đóng gói, kế thừa, đa hình và trừu tượng hóa, OOAD giúp thu hẹp tối đa khoảng cách ngữ nghĩa giữa giai đoạn phân tích thiết kế với giai đoạn lập trình bằng các ngôn ngữ hiện đại (Java, C#, TypeScript, Python). Chuẩn mô hình hóa phổ biến nhất cho OOAD hiện nay là **UML (Unified Modeling Language)** với bốn biểu đồ trọng tâm sau.
 
 [H3] Biểu đồ ca sử dụng (Use Case Diagram)
 
-**Biểu đồ ca sử dụng** (Use Case Diagram) là biểu đồ UML mô tả các yêu cầu chức năng của hệ thống dưới góc nhìn của người dùng bên ngoài (tác nhân). Thay vì đi vào chi tiết kỹ thuật bên trong, biểu đồ Use Case cho thấy rõ **ai sử dụng hệ thống** và **họ có thể làm những gì với hệ thống**, từ đó xác lập phạm vi dự án và làm tài liệu giao tiếp hiệu quả với khách hàng.
+**Biểu đồ ca sử dụng** (Use Case Diagram) là biểu đồ UML mô tả các yêu cầu chức năng của hệ thống dưới góc nhìn của người dùng bên ngoài (tác nhân) [CITE:7]. Thay vì đi vào chi tiết kỹ thuật bên trong, biểu đồ Use Case cho thấy rõ **ai sử dụng hệ thống** và **họ có thể làm những gì với hệ thống**, từ đó xác lập phạm vi dự án và làm tài liệu giao tiếp hiệu quả với khách hàng.
 
 Các thành phần cơ bản của biểu đồ Use Case bao gồm:
 - **Tác nhân (Actor):** Biểu diễn bằng hình người que (stick figure), đại diện cho một vai trò người dùng hoặc hệ thống bên ngoài tương tác trực tiếp với hệ thống (ví dụ: *Khách hàng/Đội trưởng*, *Nhân viên trực sân*, *Quản trị viên/Ban tổ chức*).
